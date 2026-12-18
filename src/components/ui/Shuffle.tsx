@@ -8,6 +8,16 @@ import { useGSAP } from '@gsap/react'
 
 gsap.registerPlugin(ScrollTrigger, GSAPSplitText, useGSAP)
 
+const measureGlyph = (el: HTMLElement) => {
+  const text = el.textContent || ''
+  if (!text) return 0
+  const canvas = document.createElement('canvas')
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return el.getBoundingClientRect().width
+  ctx.font = getComputedStyle(el).font
+  return ctx.measureText(text).width
+}
+
 export interface ShuffleProps {
   text: string
   className?: string
@@ -61,7 +71,8 @@ const Shuffle: React.FC<ShuffleProps> = ({
 }) => {
   const ref = useRef<HTMLElement>(null)
   const [fontsLoaded, setFontsLoaded] = useState(false)
-  const [ready, setReady] = useState(false)
+  const [layoutKey, setLayoutKey] = useState(0)
+  const layoutSize = useRef({ width: 0, fontSize: '' })
 
   const splitRef = useRef<GSAPSplitText | null>(null)
   const wrappersRef = useRef<HTMLElement[]>([])
@@ -70,10 +81,46 @@ const Shuffle: React.FC<ShuffleProps> = ({
   const hoverHandlerRef = useRef<((e: Event) => void) | null>(null)
 
   useEffect(() => {
-    if ('fonts' in document) {
-      if ((document as any).fonts.status === 'loaded') setFontsLoaded(true)
-      else (document as any).fonts.ready.then(() => setFontsLoaded(true))
-    } else setFontsLoaded(true)
+    let active = true
+    const ready = 'fonts' in document ? document.fonts.ready : Promise.resolve()
+    void ready.then(() => {
+      if (active) setFontsLoaded(true)
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+
+    let frame = 0
+    const readSize = () => {
+      const box = el.getBoundingClientRect()
+      return {
+        width: Math.round(box.width),
+        fontSize: getComputedStyle(el).fontSize,
+      }
+    }
+
+    layoutSize.current = readSize()
+    const observer = new ResizeObserver(() => {
+      window.clearTimeout(frame)
+      frame = window.setTimeout(() => {
+        const next = readSize()
+        const prev = layoutSize.current
+        if (next.width === prev.width && next.fontSize === prev.fontSize) return
+        layoutSize.current = next
+        setLayoutKey(key => key + 1)
+      }, 180)
+    })
+
+    observer.observe(el)
+    return () => {
+      observer.disconnect()
+      window.clearTimeout(frame)
+    }
   }, [])
 
   useGSAP(
@@ -142,7 +189,9 @@ const Shuffle: React.FC<ShuffleProps> = ({
           const parent = ch.parentElement
           if (!parent) return
 
-          const w = ch.getBoundingClientRect().width
+          const rectW = ch.getBoundingClientRect().width
+          const textW = measureGlyph(ch)
+          const w = Math.ceil(Math.max(rectW, textW))
           if (!w) return
 
           const wrap = document.createElement('span')
@@ -186,7 +235,7 @@ const Shuffle: React.FC<ShuffleProps> = ({
           }
 
           gsap.set(inner, { x: startX, force3D: true })
-          if (colorFrom) (inner.style as any).color = colorFrom
+          if (colorFrom) inner.style.color = colorFrom
 
           inner.setAttribute('data-final-x', String(finalX))
           inner.setAttribute('data-start-x', String(startX))
@@ -307,7 +356,6 @@ const Shuffle: React.FC<ShuffleProps> = ({
         if (scrambleCharset) randomizeScrambles()
         play()
         armHover()
-        setReady(true)
       }
 
       const st = ScrollTrigger.create({
@@ -321,7 +369,6 @@ const Shuffle: React.FC<ShuffleProps> = ({
         st.kill()
         removeHover()
         teardown()
-        setReady(false)
       }
     },
     {
@@ -333,6 +380,7 @@ const Shuffle: React.FC<ShuffleProps> = ({
         threshold,
         rootMargin,
         fontsLoaded,
+        layoutKey,
         shuffleDirection,
         shuffleTimes,
         animationMode,
@@ -358,9 +406,13 @@ const Shuffle: React.FC<ShuffleProps> = ({
   }
 
   const classes = `${baseTw} ${className}`.trim()
-  const Tag = (tag || 'p') as keyof React.JSX.IntrinsicElements
+  const Tag = (tag || 'p') as React.ElementType
 
-  return React.createElement(Tag, { ref: ref as any, className: classes, style: commonStyle }, text)
+  return (
+    <Tag ref={ref} className={classes} style={commonStyle}>
+      {text}
+    </Tag>
+  )
 }
 
 export default Shuffle

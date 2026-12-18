@@ -8,19 +8,9 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
 import { RegistrationFormData } from '@/types'
 
-// Input sanitization helper
-const sanitizeInput = (input: string): string => {
-  return input.trim().replace(/[<>"'&]/g, match => {
-    const entities: { [key: string]: string } = {
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;',
-      '&': '&amp;'
-    }
-    return entities[match] || match
-  })
-}
+// Store plain text. React escapes it on render, and encoding here
+// would save names like O'Brien as HTML entities.
+const normalizeText = (input: string): string => input.trim()
 
 export default function RegistrationForm() {
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -31,8 +21,7 @@ export default function RegistrationForm() {
   const {
     register,
     handleSubmit,
-    formState: { errors },
-    reset
+    formState: { errors }
   } = useForm<RegistrationFormData>()
 
   const onSubmit = async (data: RegistrationFormData) => {
@@ -41,14 +30,14 @@ export default function RegistrationForm() {
     try {
       // Sanitize all input data
       const sanitizedData = {
-        first_name: sanitizeInput(data.firstName),
-        last_name: sanitizeInput(data.lastName),
-        email: sanitizeInput(data.email.toLowerCase()),
-        phone: sanitizeInput(data.phone),
-        college: sanitizeInput(data.college),
+        first_name: normalizeText(data.firstName),
+        last_name: normalizeText(data.lastName),
+        email: normalizeText(data.email.toLowerCase()),
+        phone: normalizeText(data.phone),
+        college: normalizeText(data.college),
         year: data.year,
-        department: sanitizeInput(data.department),
-        usn: sanitizeInput(data.usn.toUpperCase())
+        department: normalizeText(data.department),
+        usn: normalizeText(data.usn.toUpperCase())
       }
 
       const { error } = await supabase
@@ -71,7 +60,7 @@ export default function RegistrationForm() {
       setTimeout(() => {
         router.push('/thank-you')
       }, 2000)
-    } catch (error) {
+    } catch {
       toast.error('Something went wrong. Please try again.')
     } finally {
       setIsSubmitting(false)
@@ -208,7 +197,9 @@ export default function RegistrationForm() {
             <select
               {...register('year', {
                 required: 'Year is required',
-                valueAsNumber: true
+                valueAsNumber: true,
+                validate: (value) =>
+                  (Number.isInteger(value) && value >= 1 && value <= 4) || 'Year is required'
               })}
               className="w-full px-4 py-2 rounded-lg border border-gray-700 bg-gray-800 text-white focus:outline-none focus:ring-2 focus:ring-[#9929EA]"
             >

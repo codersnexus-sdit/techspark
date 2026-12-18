@@ -23,6 +23,14 @@ export interface GradientBlindsProps {
 
 const MAX_COLORS = 8;
 
+const callOptionalMethod = (target: object | null, method: string) => {
+  if (!target) return;
+  const candidate = (target as Record<string, unknown>)[method];
+  if (typeof candidate === 'function') {
+    candidate.call(target);
+  }
+};
+
 const hexToRGB = (hex: string): [number, number, number] => {
   const c = hex.replace('#', '').padEnd(6, '0');
   const r = parseInt(c.slice(0, 2), 16) / 255;
@@ -275,7 +283,7 @@ void main() {
 
       const updateMouse = (clientX: number, clientY: number) => {
         const rect = canvas.getBoundingClientRect();
-        const scale = (renderer as any).dpr || 1;
+        const scale = renderer.dpr || 1;
         const x = (clientX - rect.left) * scale;
         const y = (rect.height - (clientY - rect.top)) * scale;
         mouseTargetRef.current = [x, y];
@@ -348,12 +356,8 @@ void main() {
           if (geometryRef.current && typeof geometryRef.current.remove === 'function') {
             geometryRef.current.remove();
           }
-          if (meshRef.current && typeof (meshRef.current as any).remove === 'function') {
-            (meshRef.current as any).remove();
-          }
-          if (rendererRef.current && typeof (rendererRef.current as any).destroy === 'function') {
-            (rendererRef.current as any).destroy();
-          }
+          callOptionalMethod(meshRef.current, 'remove');
+          callOptionalMethod(rendererRef.current, 'destroy');
         } catch (cleanupError) {
           console.warn('Cleanup error:', cleanupError);
         }

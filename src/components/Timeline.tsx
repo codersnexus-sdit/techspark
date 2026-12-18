@@ -1,7 +1,6 @@
 "use client";
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Calendar } from 'lucide-react';
 
 const TimelineSection = () => {
   const timelineEvents = [
@@ -63,47 +62,29 @@ const TimelineSection = () => {
     }
   ];
   
-  const [isClient, setIsClient] = useState(false);
-  const [windowSize, setWindowSize] = useState({
-    width: typeof window !== 'undefined' ? window.innerWidth : 0,
-    height: typeof window !== 'undefined' ? window.innerHeight : 0,
-  });
+  const [particles, setParticles] = useState<
+    { x: number; y: number; tx: number; ty: number; d: number }[]
+  >([]);
 
   useEffect(() => {
-    setIsClient(true);
-    
-    // Handler to call on window resize
-    const handleResize = () => {
-      setWindowSize({
-        width: window.innerWidth,
-        height: window.innerHeight,
-      });
+    const placeParticles = () => {
+      const width = Math.max(0, window.innerWidth);
+      const height = Math.max(0, window.innerHeight);
+      setParticles(
+        Array.from({ length: 8 }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          tx: Math.random() * width,
+          ty: Math.random() * height,
+          d: 25 + Math.random() * 15,
+        }))
+      );
     };
 
-    // Add event listener
-    window.addEventListener('resize', handleResize);
-    
-    // Call handler right away so state gets updated with initial window size
-    handleResize();
-
-    // Remove event listener on cleanup
-    return () => window.removeEventListener('resize', handleResize);
+    placeParticles();
+    window.addEventListener('resize', placeParticles);
+    return () => window.removeEventListener('resize', placeParticles);
   }, []);
-
-  // Generate deterministic particle positions only on client to avoid hydration mismatch
-  const particles = useMemo(() => {
-    if (!isClient) return [] as { x: number; y: number; tx: number; ty: number; d: number }[];
-    const width = Math.max(0, window.innerWidth);
-    const height = Math.max(0, window.innerHeight);
-    return Array.from({ length: 8 }, () => {
-      const x = Math.random() * width;
-      const y = Math.random() * height;
-      const tx = Math.random() * width;
-      const ty = Math.random() * height;
-      const d = 25 + Math.random() * 15;
-      return { x, y, tx, ty, d };
-    });
-  }, [isClient, windowSize]); // Add windowSize as dependency
 
 
   return (
@@ -112,7 +93,7 @@ const TimelineSection = () => {
       <div className="absolute inset-0 bg-gradient-to-br from-black via-gray-900/30 to-black" />
       
       {/* Animated Background Particles - client only, hidden on small screens */}
-      {isClient && (
+      {particles.length > 0 && (
         <div className="pointer-events-none absolute inset-0 opacity-10 hidden md:block">
           {particles.map((p, i) => (
             <motion.div

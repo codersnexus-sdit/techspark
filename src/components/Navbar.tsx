@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { Menu, X, ArrowRight } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { ShinyButton } from "@/components/ui/shiny-button";
 
 export default function Navbar() {
@@ -9,10 +9,6 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
-  const [windowSize, setWindowSize] = useState({
-    width: typeof window !== 'undefined' ? window.innerWidth : 0,
-    height: typeof window !== 'undefined' ? window.innerHeight : 0,
-  });
   const navRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -20,14 +16,7 @@ export default function Navbar() {
       setScrolled(window.scrollY > 20);
     };
     
-    // Handler to call on window resize
     const handleResize = () => {
-      setWindowSize({
-        width: window.innerWidth,
-        height: window.innerHeight,
-      });
-      
-      // Close mobile menu on resize for better UX
       if (window.innerWidth >= 1024) {
         setIsMenuOpen(false);
       }
@@ -87,24 +76,24 @@ export default function Navbar() {
       }`}>
         {/* Desktop Layout */}
         <div className="hidden lg:block">
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="flex items-center justify-between h-24">
+          <div className="max-w-7xl mx-auto px-4 xl:px-6">
+            <div className="flex items-center justify-between gap-3 h-20 xl:h-24">
               
               {/* Logo Section */}
-              <Link href="/" className="flex items-center space-x-3 group">
+              <Link href="/" className="flex shrink-0 items-center space-x-2 xl:space-x-3 group">
                 <div className="relative">
                   <img 
                     src="/assets/logo/logo.png" 
                     alt="Coders Nexus Logo" 
-                    className="w-20 h-20 object-contain transition-transform duration-300 group-hover:scale-100"
+                    className="h-14 w-14 object-contain transition-transform duration-300 group-hover:scale-100 xl:h-20 xl:w-20"
                   />
                   <div className="absolute inset-0 bg-gradient-to-r from-purple-500 to-purple-700 opacity-0 group-hover:opacity-30 rounded-full transition-opacity duration-300"></div>
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-white text-xl font-bold tracking-tight">
+                  <span className="whitespace-nowrap text-base font-bold tracking-tight text-white xl:text-xl">
                     Coders Nexus
                   </span>
-                  <span className="text-gray-400 text-sm font-medium">
+                  <span className="whitespace-nowrap text-xs font-medium text-gray-400 xl:text-sm">
                     SDIT Open Source Community
                   </span>
                 </div>
@@ -113,7 +102,7 @@ export default function Navbar() {
               {/* Navigation Menu with Torch Effect  */}
               <div 
                 ref={navRef}
-                className="relative flex items-center bg-gray-900/80 backdrop-blur-md rounded-full px-2 py-2 border border-gray-700/50 overflow-hidden"
+                className="relative flex shrink-0 items-center overflow-hidden rounded-full border border-gray-700/50 bg-gray-900/80 px-1 py-1 backdrop-blur-md xl:px-2 xl:py-2"
                 onMouseLeave={handleMouseLeave}
               >
                 {/* Torch/Light Effect */}
@@ -166,7 +155,7 @@ export default function Navbar() {
                     key={item.name}
                     onClick={() => scrollToSection(item.href)}
                     onMouseMove={(e) => handleMouseMove(e, item.name)}
-                    className="relative text-gray-300 hover:text-white transition-all duration-300 font-medium px-6 py-2 rounded-full group z-10"
+                    className="group relative z-10 whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-gray-300 transition-all duration-300 hover:text-white xl:px-6 xl:text-base"
                   >
                     <span className={`relative z-10 transition-all duration-100 ${
                       hoveredItem === item.name 
@@ -180,8 +169,8 @@ export default function Navbar() {
               </div>
 
               {/* Register Button */}
-              <Link href="/register">
-                <ShinyButton>Register Now</ShinyButton>
+              <Link href="/register" className="shrink-0">
+                <ShinyButton className="whitespace-nowrap !px-4 !py-2.5 !text-sm xl:!px-8 xl:!py-4 xl:!text-base">Register Now</ShinyButton>
               </Link>
             </div>
           </div>
@@ -214,6 +203,9 @@ export default function Navbar() {
 
               {/* Mobile Menu Toggle */}
               <button
+                type="button"
+                aria-label="Open menu"
+                aria-expanded={isMenuOpen}
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
                 className="relative text-gray-300 hover:text-white p-2 rounded-lg transition-all duration-300 bg-gray-900/50 backdrop-blur-md border border-gray-700/50"
               >

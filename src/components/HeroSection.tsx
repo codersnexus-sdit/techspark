@@ -16,16 +16,22 @@ export default function HeroSection() {
         <GradientBlinds
           gradientColors={['#FF9FFC', '#5227FF']}
           angle={45}
-          noise={0.25}
           blindCount={12}
           blindMinWidth={50}
           spotlightRadius={0.5}
           spotlightSoftness={1}
           spotlightOpacity={0.9}
+          shine={0.4}
+          relief={0.5}
+          glow={0.4}
+          sway={0.35}
+          hoverTilt={0.6}
+          clickEffect="ripple"
+          noise={0.3}
           mouseDampening={0.15}
           distortAmount={0.1}
           shineDirection="left"
-          mixBlendMode="screen"
+          mixBlendMode=""
         />
       </div>
 

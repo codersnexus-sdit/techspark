@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { motion } from 'framer-motion'
-import GradientBlinds from '@/components/ui/GradientBlinds'
 
 export default function RegisterPage() {
   return (
@@ -264,7 +263,7 @@ export default function RegisterPage() {
                 
                 {/* Gmail */}
                 <a
-                  href="mailto: codersnexus.osc@gmail.com"
+                  href="mailto:codersnexus.osc@gmail.com"
                   className="group flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-full bg-red-600 hover:bg-red-700 transition-all duration-300 hover:scale-110 shadow-lg hover:shadow-xl"
                   aria-label="Email us"
                 >

@@ -25,10 +25,8 @@
     "framer-motion": "^12.23.15",
     "gsap": "^3.13.0",
     "jsonwebtoken": "^9.0.2",
-    "jspdf": "^3.0.3",
-    "jspdf-autotable": "^5.0.2",
     "lucide-react": "^0.544.0",
-    "next": "^16.0.7",
+    "next": "^16.5.3",
     "ogl": "^1.0.11",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
@@ -38,7 +36,6 @@
     "tailwind-merge": "^3.3.1",
     "three": "^0.180.0",
     "uuid": "^13.0.0",
-    "xlsx": "^0.18.5",
     "yup": "^1.7.0"
   },
   "devDependencies": {
@@ -48,7 +45,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "^16.0.7",
+    "eslint-config-next": "^16.5.3",
     "tailwindcss": "^4",
     "tw-animate-css": "^1.3.8",
     "typescript": "^5"

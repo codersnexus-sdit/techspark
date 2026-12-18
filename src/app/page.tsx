@@ -40,7 +40,7 @@ export default function Home() {
       {/* Hero Section - Full height main section */}
       <main className="flex-grow">
         <section id="home">
-          <HeroSection key={windowSize.width} />
+          <HeroSection />
         </section>
       </main>
       

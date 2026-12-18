@@ -36,10 +36,11 @@ export default function AboutSection() {
       <div className="pointer-events-none absolute -right-40 -top-32 w-[720px] h-[720px] opacity-60">
         <Image
           key={windowSize.width} // Add key to force re-render on resize
-          src="/assets/effects/Bg%20Shape-Purple.png"
+          src="/assets/effects/Bg Shape-Purple.png"
           alt=""
           fill
           priority
+          sizes="720px"
           className="select-none object-contain -scale-x-100"
         />
       </div>
@@ -157,7 +158,7 @@ export default function AboutSection() {
             whileHover={{ scale: 1.05, boxShadow: "0 10px 25px rgba(124, 58, 237, 0.3)" }}
             whileTap={{ scale: 0.95 }}
           >
-            Download Event Brouchure
+            Download Event Brochure
             <motion.div
               whileHover={{ x: 5 }}
               transition={{ duration: 0.2 }}
@@ -167,7 +168,7 @@ export default function AboutSection() {
           </motion.a>
 
           <motion.a
-            href="register"
+            href="/register"
             className="inline-flex items-center justify-center px-8 py-4 rounded-lg border border-[#a855f7] text-white font-semibold text-lg hover:bg-[#a855f7]/10 transition"
             whileHover={{ scale: 1.05, borderColor: "#8b5cf6", backgroundColor: "rgba(168, 85, 247, 0.1)" }}
             whileTap={{ scale: 0.95 }}

@@ -109,7 +109,7 @@ export default function NotFound() {
               Page Not Found
             </h2>
             <p className="text-lg sm:text-xl md:text-2xl text-gray-300 max-w-2xl mx-auto mb-8 sm:mb-12 responsive-description">
-              Oops! The page you're looking for seems to have vanished into the digital void.
+              Oops! The page you&apos;re looking for seems to have vanished into the digital void.
             </p>
           </div>
 

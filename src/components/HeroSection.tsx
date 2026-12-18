@@ -1,81 +1,62 @@
 "use client";
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowRight, MapPin, Calendar, Clock } from 'lucide-react';
 import Shuffle from '@/components/ui/Shuffle';
+import GradientBlinds from '@/components/ui/GradientBlinds';
 import { Press_Start_2P } from 'next/font/google';
 
 const pressStart = Press_Start_2P({ weight: '400', subsets: ['latin'] });
-import GradientBlinds from '@/components/ui/GradientBlinds';
 
 export default function HeroSection() {
-  const [windowSize, setWindowSize] = useState({
-    width: typeof window !== 'undefined' ? window.innerWidth : 0,
-    height: typeof window !== 'undefined' ? window.innerHeight : 0,
-  });
-
-  useEffect(() => {
-    // Handler to call on window resize
-    const handleResize = () => {
-      setWindowSize({
-        width: window.innerWidth,
-        height: window.innerHeight,
-      });
-    };
-
-    // Add event listener
-    window.addEventListener('resize', handleResize);
-    
-    // Call handler right away so state gets updated with initial window size
-    handleResize();
-
-    // Remove event listener on cleanup
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
   return (
-    <section className="relative min-h-screen bg-black text-white overflow-hidden">
+    <section className="relative flex min-h-dvh flex-col overflow-x-hidden bg-black text-white">
       {/* GradientBlinds Background - full page */}
-      <div className="absolute inset-0 w-full h-full z-0">
+      <div className="absolute inset-0 z-0 h-full w-full">
         <GradientBlinds
-          key={windowSize.width} // Add key to force re-render on resize
           gradientColors={['#FF9FFC', '#5227FF']}
           angle={45}
-          noise={0.25}
           blindCount={12}
           blindMinWidth={50}
           spotlightRadius={0.5}
           spotlightSoftness={1}
           spotlightOpacity={0.9}
+          shine={0.4}
+          relief={0.5}
+          glow={0.4}
+          sway={0.35}
+          hoverTilt={0.6}
+          clickEffect="ripple"
+          noise={0.3}
           mouseDampening={0.15}
           distortAmount={0.1}
           shineDirection="left"
-          mixBlendMode="screen"
+          mixBlendMode=""
         />
       </div>
 
       {/* Optional overlays for readability (don't block pointer events) */}
-      <div className="absolute inset-0 bg-gradient-to-br from-black/20 via-black/40 to-black/60 z-10 pointer-events-none" />
+      <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-br from-black/20 via-black/40 to-black/60" />
 
-      {/* Content */}
-      <div className="relative z-20 flex flex-col items-center justify-center min-h-screen">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      {/* Content sits below the fixed navbar. Spacing and type scale with the viewport. */}
+      <div className="relative z-20 flex w-full min-w-0 flex-1 flex-col items-center px-4 pt-20 pb-[clamp(1.25rem,6svh,4rem)] text-center [justify-content:safe_center] sm:px-6 lg:px-8 lg:pt-24 xl:pt-28">
+        <div className="mx-auto w-full max-w-7xl">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, delay: 0.5 }}
-            className="mb-16"
+            className="flex flex-col items-center"
           >
-            <div className="relative">
+            <div className="relative w-full max-w-full">
               <Shuffle
                 text="TechSpark"
-                className={`text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-bold mb-6 leading-tight text-white drop-shadow-lg ${pressStart.className}`}
-                style={{ 
-                  color: '#ffffff !important', 
-                  textShadow: '0 0 20px rgba(255,255,255,0.5)',
+                className={`mx-auto max-w-full font-bold text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.5)] ${pressStart.className}`}
+                style={{
+                  color: '#ffffff',
                   WebkitTextFillColor: '#ffffff',
-                  opacity: 1
+                  // Nine Press Start 2P glyphs are ~1em each. Cap by width, height, and 6rem.
+                  fontSize: 'min(6rem, 12svh, calc((100vw - 3rem) / 9.15))',
+                  lineHeight: 1.35,
                 }}
                 shuffleDirection="right"
                 duration={0.22}
@@ -92,32 +73,32 @@ export default function HeroSection() {
             </div>
 
             <motion.div
-              className="mb-10 sm:mb-12 flex flex-col items-center gap-2 sm:gap-3 md:gap-4 px-4"
+              className="mt-[clamp(0.75rem,2.6svh,2.5rem)] flex w-full max-w-3xl flex-col items-center gap-[clamp(0.35rem,1.2svh,1rem)] px-1"
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.9 }}
             >
               {/* Line 1: Location */}
-              <div className="flex items-center gap-2 sm:gap-3 text-white/90 text-base sm:text-lg md:text-2xl">
-                <MapPin className="w-5 h-5 md:w-6 md:h-6" />
-                <span className="font-mono"> Seminar Hall - PG Building </span>
+              <div className="flex max-w-full items-center justify-center gap-2 text-sm text-white/90 sm:gap-3 sm:text-base md:text-lg lg:text-xl">
+                <MapPin className="h-4 w-4 shrink-0 sm:h-5 sm:w-5 lg:h-6 lg:w-6" />
+                <span className="font-mono text-balance">Seminar Hall - PG Building</span>
               </div>
-              {/* Line 2: Date | Time */}
-              <div className="flex flex-wrap justify-center items-center gap-x-4 gap-y-2 md:gap-x-8 text-white/90 text-base sm:text-lg md:text-2xl">
+              {/* Line 2: Date | Time. Wraps on very narrow screens. */}
+              <div className="flex max-w-full flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-white/90 sm:text-base md:gap-x-8 md:text-lg lg:text-xl">
                 <div className="flex items-center gap-2 sm:gap-3">
-                  <Calendar className="w-5 h-5 md:w-6 md:h-6" />
+                  <Calendar className="h-4 w-4 shrink-0 sm:h-5 sm:w-5 lg:h-6 lg:w-6" />
                   <span className="font-mono">29th September 2025</span>
                 </div>
-                <span className="hidden md:inline-block h-6 w-px bg-white/30" />
+                <span className="hidden h-5 w-px bg-white/30 min-[340px]:inline-block" />
                 <div className="flex items-center gap-2 sm:gap-3">
-                  <Clock className="w-5 h-5 md:w-6 md:h-6" />
+                  <Clock className="h-4 w-4 shrink-0 sm:h-5 sm:w-5 lg:h-6 lg:w-6" />
                   <span className="font-mono">9:00am</span>
                 </div>
               </div>
             </motion.div>
 
-            <motion.div 
-              className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-20"
+            <motion.div
+              className="mt-[clamp(0.75rem,2.6svh,2.5rem)] flex w-full flex-col items-center justify-center"
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1, delay: 1.4 }}
@@ -137,7 +118,7 @@ export default function HeroSection() {
               >
                 <Link 
                   href="/register" 
-                  className="relative overflow-hidden group text-white px-10 py-4 rounded-2xl text-lg font-semibold flex items-center backdrop-blur-sm shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-300"
+                  className="relative flex max-w-full items-center overflow-hidden rounded-2xl px-6 py-3 text-base font-semibold text-white shadow-lg backdrop-blur-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-300 group sm:px-10 sm:py-4 sm:text-lg"
                   aria-label="Register Now"
                 >
                   {/* Animated border gradient */}
@@ -185,7 +166,7 @@ export default function HeroSection() {
       </div>
 
       {/* Bottom gradient for smooth transition */}
-      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black to-transparent z-10" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[clamp(2.5rem,10svh,8rem)] bg-gradient-to-t from-black to-transparent" />
     </section>
   );
 }
